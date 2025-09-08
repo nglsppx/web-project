@@ -186,3 +186,34 @@ textarea:focus { outline: none; border-color: #00C6B6; box-shadow: 0 0 8px rgba(
     .creator-workspace { grid-template-columns: 1fr; height: auto; }
     .side-panel { height: 400px; }
 }
+/* style.css -> 添加到末尾 */
+
+/* --- 为Markdown渲染的富文本内容添加样式 --- */
+
+/* AI回复中的引用块 (内心独白) */
+.message blockquote {
+    margin: 10px 0;
+    padding: 10px 15px;
+    border-left: 4px solid #00C6B6; /* 流光青边框 */
+    background-color: #f0f2f5;
+    color: #555;
+}
+
+/* AI回复中的代码块 (用于包裹状态信息) */
+.message pre {
+    background-color: #f8f9fa; /* 非常浅的灰色背景 */
+    border: 1px solid #e7e7e7;
+    border-radius: 12px; /* 圆角 */
+    padding: 15px;
+    margin: 15px 0;
+    white-space: pre-wrap; /* 自动换行 */
+    word-wrap: break-word;
+    font-size: 0.95em;
+    color: #333;
+}
+
+/* 代码块中的第一行 (通常是 # 状态) */
+.message pre code .hljs-comment {
+    font-weight: bold;
+    color: #2c3e50; /* 墨蓝色标题 */
+}

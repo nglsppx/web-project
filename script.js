@@ -114,17 +114,22 @@ document.addEventListener('DOMContentLoaded', () => {
         showPage('creator-page');
     }
 
-    function packageCurrentState() {
-        const history = [];
-        document.querySelectorAll('#chat-history .message').forEach(msg => history.push({ role: msg.classList.contains('bot-message') ? 'bot' : 'user', content: msg.textContent }));
-        return {
-            name: document.getElementById('story-card-name').value || `未命名故事 ${new Date().toLocaleDateString()}`,
-            prePrompt: document.getElementById('pre-prompt').value,
-            postPrompt: document.getElementById('post-prompt').value,
-            worldBook: worldBookData,
-            chatHistory: history
-        };
-    }
+
+// 找到旧的 packageCurrentState 函数，并用下面这个版本完全替换它
+function packageCurrentState() {
+    // 不再从 DOM 读取，直接使用 currentLoadedCardId 对应的故事卡中的 chatHistory 数组
+    // 如果没有加载故事卡，就创建一个空的默认结构
+    const currentCard = storyCards.find(card => card.id === currentLoadedCardId);
+    const chatHistoryToSave = currentCard ? currentCard.chatHistory : [];
+
+    return {
+        name: document.getElementById('story-card-name').value || `未命名故事 ${new Date().toLocaleDateString()}`,
+        prePrompt: document.getElementById('pre-prompt').value,
+        postPrompt: document.getElementById('post-prompt').value,
+        worldBook: worldBookData,
+        chatHistory: chatHistoryToSave // 直接保存这个数组
+    };
+}
 
     function saveStoryCard() {
         const state = packageCurrentState();
@@ -176,22 +181,30 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function loadStoryCard(id) {
-        const card = storyCards.find(c => c.id === id);
-        if (!card) return;
-        currentLoadedCardId = id;
-        worldBookData = card.worldBook || [];
-        document.getElementById('story-card-name').value = card.name;
-        document.getElementById('pre-prompt').value = card.prePrompt;
-        document.getElementById('post-prompt').value = card.postPrompt;
-        renderWorldBookList();
-        const historyContainer = document.getElementById('chat-history');
-        historyContainer.innerHTML = '';
-        if (card.chatHistory) card.chatHistory.forEach(msg => appendMessage(msg.content, msg.role === 'bot' ? 'bot-message' : 'user-message', 'chat-history'));
-        showPage('creator-page');
+   // script.js
+
+// 找到旧的 loadStoryCard 函数，并用下面这个版本完全替换它
+function loadStoryCard(id) {
+    const card = storyCards.find(c => c.id === id);
+    if (!card) return;
+    currentLoadedCardId = id;
+    worldBookData = card.worldBook || [];
+    document.getElementById('story-card-name').value = card.name;
+    document.getElementById('pre-prompt').value = card.prePrompt;
+    document.getElementById('post-prompt').value = card.postPrompt;
+    renderWorldBookList();
+    const historyContainer = document.getElementById('chat-history');
+    historyContainer.innerHTML = '';
+    // 确保这里使用 card.chatHistory 里的原始 content
+    if (card.chatHistory) {
+        card.chatHistory.forEach(msg => appendMessage(msg.content, msg.role === 'bot' ? 'bot-message' : 'user-message', 'chat-history'));
+    } else {
+        // 如果没有历史消息，初始化一个默认的
+        appendMessage('一个新的故事开始了...', 'bot-message', 'chat-history');
     }
-    
-    // script.js
+    showPage('creator-page');
+}
+
 
 // script.js
 
@@ -221,20 +234,23 @@ function appendMessage(message, className, containerId) {
         }
     }
 
-    function loadStoryForPlay(id) {
-        const card = storyCards.find(c => c.id === id);
-        if (!card) return;
-        // 使用深拷贝，防止修改内存数据影响到原始storyCards数组
-        currentPlayStory = JSON.parse(JSON.stringify(card)); 
-        playStoryTitle.textContent = card.name;
-        playChatHistory.innerHTML = '';
-        if (card.chatHistory && card.chatHistory.length > 0) {
-            card.chatHistory.forEach(msg => appendMessage(msg.content, msg.role === 'bot' ? 'bot-message' : 'user-message', 'play-chat-history'));
-        } else {
-            appendMessage('故事开始了...', 'bot-message', 'play-chat-history');
-        }
-        showPage('play-page');
+
+
+// 找到旧的 loadStoryForPlay 函数，并用下面这个版本完全替换它
+function loadStoryForPlay(id) {
+    const card = storyCards.find(c => c.id === id);
+    if (!card) return;
+    currentPlayStory = JSON.parse(JSON.stringify(card)); // 保持深拷贝
+    playStoryTitle.textContent = card.name;
+    playChatHistory.innerHTML = '';
+    // 确保这里使用 currentPlayStory.chatHistory 里的原始 content
+    if (currentPlayStory.chatHistory && currentPlayStory.chatHistory.length > 0) {
+        currentPlayStory.chatHistory.forEach(msg => appendMessage(msg.content, msg.role === 'bot' ? 'bot-message' : 'user-message', 'play-chat-history'));
+    } else {
+        appendMessage('故事开始了...', 'bot-message', 'play-chat-history');
     }
+    showPage('play-page');
+}
 
     // --- API 调用相关 ---
     async function callGeminiAPI(fullPrompt, containerId) {

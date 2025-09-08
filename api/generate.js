@@ -16,7 +16,7 @@ export default async function handler(request, response) {
         return response.status(500).json({ message: 'API key not configured on server' });
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro-latest:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro-latest:generateContent?key=${apiKey}`;
 
     try {
         const apiResponse = await fetch(url, {

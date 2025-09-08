@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 创作助手</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="home-page" class="page-container">
+        <h1>AI助手</h1>
+        <p>在这里，释放你的想象力，与AI共同构建独一无二的世界。</p>
+        <ul class="features">
+            <li>✨ 构建独特世界观</li>
+            <li>📚 动态生成剧情</li>
+            <li>💾 保存创作灵感</li>
+        </ul>
+        <div class="navigation-buttons">
+            <button id="goto-creator-btn">开始创作</button>
+            <button id="goto-stories-btn-for-play">进入游玩</button>
+            <button id="goto-stories-btn">我的故事库</button>
+        </div>
+        <div class="inspirational-quote">
+            <p>"唯一的限制，是你的想象力边界。"</p>
+        </div>
+    </div>
+
+    <div id="creator-page" class="page-container page-hidden">
+        <div class="creator-header">
+            <button class="back-to-home-btn">返回主页</button>
+            <input type="text" id="story-card-name" placeholder="为你的故事命名...">
+            <button id="save-story-btn">保存故事</button>
+        </div>
+        <div class="creator-workspace">
+            <div class="side-panel" id="prompt-panel">
+                <h3>提示词配置</h3>
+                <label for="pre-prompt">前置提示词 (AI角色扮演)</label>
+                <textarea id="pre-prompt" rows="8" placeholder="例如：你是一个专业的奇幻小说家..."></textarea>
+                <label for="post-prompt">后置提示词 (输出格式要求)</label>
+                <textarea id="post-prompt" rows="8" placeholder="例如：...请使用[SUMMARY_START]和[SUMMARY_END]标记..."></textarea>
+            </div>
+            <div class="side-panel" id="worldbook-panel">
+                <h3>世界书 (故事设定)</h3>
+                <div id="worldbook-list"></div>
+                <button id="add-worldbook-btn">＋ 新建条目</button>
+                <div id="worldbook-editor" class="hidden">
+                    <input type="text" id="worldbook-editor-title" placeholder="条目标题，如：主角设定">
+                    <textarea id="worldbook-editor-content" rows="6" placeholder="条目内容..."></textarea>
+                    <div class="worldbook-editor-buttons">
+                        <button id="save-worldbook-btn">保存设定</button>
+                        <button id="cancel-worldbook-btn">取消</button>
+                    </div>
+                </div>
+            </div>
+            <div id="main-panel">
+                <h3>调试对话</h3>
+                <div id="chat-history">
+                    <div class="message bot-message">你好！在这里测试你的设定和提示词。</div>
+                </div>
+                <div id="input-area">
+                    <textarea id="user-input" placeholder="输入测试内容..." rows="3"></textarea>
+                    <button id="send-btn">生成</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="stories-page" class="page-container page-hidden">
+        <h1>我的故事库</h1>
+        <div id="story-list-container"></div>
+        <button class="back-to-home-btn">返回主页</button>
+    </div>
+    
+    <div id="play-page" class="page-container page-hidden">
+        <div class="play-header">
+            <h2 id="play-story-title">故事标题</h2>
+            <button class="back-to-home-btn">结束游玩</button>
+        </div>
+        <div class="play-workspace">
+            <div id="play-chat-history"></div>
+            <div id="play-input-area">
+                <textarea id="play-user-input" placeholder="输入你的行动..." rows="2"></textarea>
+                <button id="play-send-btn">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>

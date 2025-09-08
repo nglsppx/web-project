@@ -1,0 +1,173 @@
+/* --- 全局样式与“墨韵流光”主题 --- */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #F8F7F2; /* 纸莎白背景 */
+    color: #2c3e50; /* 墨蓝文字 */
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow: hidden;
+    position: relative;
+    min-height: 100vh;
+}
+
+/* --- 页面容器与切换动画 --- */
+.page-container {
+    padding: 2.5vw 3.5vw;
+    border-radius: 24px; /* 更大的圆角 */
+    width: 90vw;
+    max-width: 1800px;
+    border: 1px solid #e8e6da; /* 柔和的边框 */
+    background-color: #ffffff;
+    box-shadow: 0 15px 40px -10px rgba(44, 62, 80, 0.1); /* 更柔和弥散的阴影 */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1), transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); /* 更流畅的缓动曲线 */
+}
+
+.page-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.97);
+}
+
+/* --- 主页特定样式 --- */
+#home-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+    max-width: 1200px;
+}
+.features { list-style: none; padding: 0; display: flex; justify-content: center; gap: 40px; margin: 40px 0; }
+.features li { color: #555; font-weight: 500; }
+.inspirational-quote { margin-top: 30px; font-style: italic; color: #888; border-top: 1px solid #eee; padding-top: 20px; }
+
+/* --- 通用文本 --- */
+h1 { color: #1c2833; font-size: 3em; text-shadow: none; }
+h2, h3 { color: #1c2833; margin-top: 0; text-align: center; }
+p { color: #555; line-height: 1.7; font-size: 1.1em; }
+
+/* ！！！ 按钮全新样式 ！！！ */
+button {
+    border: none;
+    border-radius: 999px; /* 胶囊形态 */
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 14px 30px;
+    margin: 8px;
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* 带有回弹的过渡效果 */
+    outline: none;
+}
+
+button:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 25px -8px rgba(44, 62, 80, 0.3);
+}
+button:active {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 4px 10px -4px rgba(44, 62, 80, 0.2);
+}
+
+/* 主操作按钮 (墨蓝+流光青渐变) */
+#goto-creator-btn, #save-story-btn, #send-btn, #play-send-btn, #save-worldbook-btn, #goto-stories-btn {
+    background-image: linear-gradient(45deg, #2c3e50 0%, #46637f 100%);
+    color: white;
+}
+#goto-creator-btn:hover, #save-story-btn:hover, #send-btn:hover, #play-send-btn:hover, #save-worldbook-btn:hover, #goto-stories-btn:hover {
+    background-image: linear-gradient(45deg, #00C6B6 0%, #2c3e50 100%);
+}
+
+/* 游玩按钮 (流光青+墨蓝渐变) */
+#goto-stories-btn-for-play, .story-actions .play-btn {
+    background-image: linear-gradient(45deg, #00C6B6 0%, #00a89a 100%);
+    color: white;
+}
+#goto-stories-btn-for-play:hover, .story-actions .play-btn:hover {
+    background-image: linear-gradient(45deg, #00C6B6 0%, #2c3e50 100%);
+}
+
+/* 次要/取消按钮 (幽灵按钮) */
+.back-to-home-btn, #cancel-worldbook-btn, .story-actions .load-btn {
+    background-color: transparent;
+    color: #555;
+    box-shadow: 0 0 0 2px #e0e0e0 inset; /* 边框内嵌 */
+}
+.back-to-home-btn:hover, #cancel-worldbook-btn:hover, .story-actions .load-btn:hover {
+    background-color: #f0f0f0;
+    box-shadow: 0 0 0 2px #d0d0d0 inset;
+}
+
+/* 成功/添加按钮 (流光青) */
+#add-worldbook-btn {
+    background-color: #00C6B6;
+    color: white;
+}
+#add-worldbook-btn:hover {
+    background-color: #00a89a;
+}
+
+/* 危险/删除按钮 (柔和红) */
+.story-actions .delete-btn {
+    background-color: #ff6b6b;
+    color: white;
+}
+.story-actions .delete-btn:hover {
+    background-color: #ff4d4d;
+}
+
+/* --- 创作页面布局 --- */
+#creator-page { width: 85vw; max-width: 1700px; }
+.creator-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+#story-card-name { flex-grow: 1; margin: 0 20px; background-color: #f4f7f9; color: #333; border: 1px solid #ddd; border-radius: 999px; padding: 12px 20px; font-size: 16px; text-align: center; }
+.creator-workspace { display: grid; grid-template-columns: 2fr 2fr minmax(350px, 1fr); gap: 20px; width: 100%; height: 78vh; max-height: 1000px; }
+.side-panel { display: flex; flex-direction: column; background-color: #f8f9fa; padding: 25px; border-radius: 16px; overflow-y: auto; border: 1px solid #e7e7e7; }
+.side-panel h3 { border-bottom: 1px solid #eee; padding-bottom: 15px; position: sticky; top: -25px; background-color: #f8f9fa; z-index: 1; }
+.side-panel label { margin: 15px 0 5px; color: #666; font-weight: 500; }
+textarea { background-color: #fdfdfd; color: #333; border: 1px solid #ddd; border-radius: 12px; padding: 15px; font-size: 14px; resize: vertical; width: 100%; box-sizing: border-box; text-align: left; }
+textarea:focus { outline: none; border-color: #00C6B6; box-shadow: 0 0 8px rgba(0, 198, 182, 0.2); }
+#main-panel { display: flex; flex-direction: column; height: 100%; }
+#main-panel h3 { font-size: 1.2em; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+#chat-history { flex-grow: 1; overflow-y: auto; }
+.message { padding: 10px 18px; border-radius: 20px; margin-bottom: 12px; max-width: 85%; line-height: 1.6; word-wrap: break-word; }
+.user-message { background-color: #2c3e50; color: white; margin-left: auto; }
+.bot-message { background-color: #e9ecef; color: #333; margin-right: auto; }
+#input-area { display: flex; gap: 10px; margin-top: 20px; }
+
+/* 世界书手风琴列表 */
+.worldbook-item-details { background-color: #fff; border: 1px solid #eee; border-radius: 12px; margin-bottom: 10px; }
+.worldbook-item-details[open] { border-color: #00C6B6; box-shadow: 0 4px 15px -5px rgba(0, 198, 182, 0.2); }
+.worldbook-item-summary { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; cursor: pointer; list-style: none; font-weight: 500; }
+.worldbook-item-summary::-webkit-details-marker { display: none; }
+.worldbook-item-details[open] .worldbook-item-summary { border-bottom: 1px solid #eee; }
+.worldbook-item-content { padding: 15px 20px; color: #555; }
+.worldbook-item-content pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 0.95em; }
+.worldbook-actions button { background: none; box-shadow: none; color: #888; font-size: 1.1em; padding: 5px; }
+.worldbook-actions button:hover { background: none; box-shadow: none; color: #2c3e50; }
+
+/* 故事库列表样式 */
+#stories-page { max-width: 1200px; }
+#story-list-container { display: flex; flex-direction: column; gap: 15px; margin: 30px 0; }
+.story-list-item { display: flex; justify-content: space-between; align-items: center; background-color: #fff; padding: 20px 25px; border-radius: 12px; border: 1px solid #e7e7e7; transition: all 0.2s ease; }
+.story-list-item:hover { transform: translateY(-3px); box-shadow: 0 8px 25px -8px rgba(44, 62, 80, 0.2); }
+.story-info { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.story-name { font-size: 1.2em; font-weight: 600; color: #2c3e50; }
+.story-date { font-size: 0.8em; color: #888; margin-top: 5px; }
+
+/* 游玩页面样式 */
+#play-page { max-width: 1000px; }
+.play-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+#play-story-title { margin: 0; color: #2c3e50; }
+.play-workspace { height: 75vh; display: flex; flex-direction: column; }
+#play-chat-history { flex-grow: 1; border: none; padding-right: 10px; }
+#play-input-area { display: flex; gap: 10px; }
+
+/* 响应式布局 */
+@media (max-width: 1200px) {
+    .creator-workspace { grid-template-columns: 1fr; height: auto; }
+    .side-panel { height: 400px; }
+}

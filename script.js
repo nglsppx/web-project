@@ -191,16 +191,22 @@ document.addEventListener('DOMContentLoaded', () => {
         showPage('creator-page');
     }
     
-    function appendMessage(message, className, containerId) {
-        const container = document.getElementById(containerId);
-        if (!container) return;
-        const el = document.createElement('div');
-        el.className = `message ${className}`;
-        el.textContent = message;
-        container.appendChild(el);
-        container.scrollTop = container.scrollHeight;
-        return el;
-    }
+    // script.js
+
+function appendMessage(message, className, containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return; 
+    const el = document.createElement('div');
+    el.className = `message ${className}`;
+
+    // 关键改动：不再使用 .textContent，而是使用 .innerHTML
+    // 我们先用 marked.parse() 将AI返回的Markdown文本转换成HTML
+    el.innerHTML = marked.parse(message);
+
+    container.appendChild(el);
+    container.scrollTop = container.scrollHeight;
+    return el;
+}
 
     function deleteStoryCard(id) {
         if (confirm('确定要永久删除这个故事吗？此操作无法撤销。')) {

@@ -193,14 +193,19 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // script.js
 
+// script.js
+
+// 找到旧的 appendMessage 函数，并用下面这个版本完全替换它
 function appendMessage(message, className, containerId) {
     const container = document.getElementById(containerId);
     if (!container) return; 
+
     const el = document.createElement('div');
     el.className = `message ${className}`;
 
-    // 关键改动：不再使用 .textContent，而是使用 .innerHTML
-    // 我们先用 marked.parse() 将AI返回的Markdown文本转换成HTML
+    // 关键：确保无论是何种来源的message，
+    // 都通过 marked.parse() 转换为HTML，然后用 .innerHTML 渲染。
+    // .textContent 会把所有标记当作纯文本，是导致问题的原因。
     el.innerHTML = marked.parse(message);
 
     container.appendChild(el);

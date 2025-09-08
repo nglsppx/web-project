@@ -141,6 +141,27 @@ document.addEventListener('DOMContentLoaded', () => {
         renderStoryListPage();
     }
 
+    // ==========================================================
+    // --- 关键改动开始 ---
+    // ==========================================================
+    
+    /**
+     * 新增函数：保存当前游玩模式的对话进度
+     */
+    function saveCurrentPlaySession() {
+        if (!currentPlayStory) return;
+        const index = storyCards.findIndex(card => card.id === currentPlayStory.id);
+        if (index !== -1) {
+            storyCards[index].chatHistory = currentPlayStory.chatHistory;
+            storyCards[index].lastModified = Date.now();
+            localStorage.setItem('storyCards', JSON.stringify(storyCards));
+        }
+    }
+    
+    // ==========================================================
+    // --- 关键改动结束 ---
+    // ==========================================================
+
     function renderStoryListPage() {
         const container = document.getElementById('story-list-container');
         container.innerHTML = '';
@@ -170,17 +191,16 @@ document.addEventListener('DOMContentLoaded', () => {
         showPage('creator-page');
     }
     
-    // 找到旧的 appendMessage 函数并替换
-function appendMessage(message, className, containerId) {
-    const container = document.getElementById(containerId);
-    if (!container) return; // 安全检查
-    const el = document.createElement('div');
-    el.className = `message ${className}`;
-    el.textContent = message;
-    container.appendChild(el);
-    container.scrollTop = container.scrollHeight;
-    return el; // 返回创建的元素，这是为了能删除“思考中”消息
-}
+    function appendMessage(message, className, containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = `message ${className}`;
+        el.textContent = message;
+        container.appendChild(el);
+        container.scrollTop = container.scrollHeight;
+        return el;
+    }
 
     function deleteStoryCard(id) {
         if (confirm('确定要永久删除这个故事吗？此操作无法撤销。')) {
@@ -193,7 +213,8 @@ function appendMessage(message, className, containerId) {
     function loadStoryForPlay(id) {
         const card = storyCards.find(c => c.id === id);
         if (!card) return;
-        currentPlayStory = card;
+        // 使用深拷贝，防止修改内存数据影响到原始storyCards数组
+        currentPlayStory = JSON.parse(JSON.stringify(card)); 
         playStoryTitle.textContent = card.name;
         playChatHistory.innerHTML = '';
         if (card.chatHistory && card.chatHistory.length > 0) {
@@ -205,61 +226,82 @@ function appendMessage(message, className, containerId) {
     }
 
     // --- API 调用相关 ---
+    async function callGeminiAPI(fullPrompt, containerId) {
+        const thinkingMessage = appendMessage('AI正在思考中...', 'bot-message', containerId);
+        try {
+            const response = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fullPrompt }),
+            });
+            const data = await response.json();
+            thinkingMessage.remove();
+            if (!response.ok) {
+                appendMessage(`出错了: ${data.message || '未知错误'}`, 'bot-message', containerId);
+                return;
+            }
+            
+            const aiReply = data.reply;
+            appendMessage(aiReply, 'bot-message', containerId);
+            
+            // ==========================================================
+            // --- 关键改动 ---
+            // ==========================================================
+            if (containerId === 'play-chat-history' && currentPlayStory && currentPlayStory.chatHistory) {
+                currentPlayStory.chatHistory.push({ role: 'bot', content: aiReply });
+                saveCurrentPlaySession(); // 每次AI回复后自动存档
+            }
+            // ==========================================================
 
-/**
- * 核心API调用函数
- * @param {string} fullPrompt - 完整拼接好的提示词
- * @param {string} containerId - 'chat-history' 或 'play-chat-history'
- */
-async function callGeminiAPI(fullPrompt, containerId) {
-    const thinkingMessage = appendMessage('AI正在思考中...', 'bot-message', containerId);
-    try {
-        const response = await fetch('/api/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fullPrompt }),
-        });
-        const data = await response.json();
-        thinkingMessage.remove();
-        if (!response.ok) {
-            appendMessage(`出错了: ${data.message || '未知错误'}`, 'bot-message', containerId);
+        } catch (error) {
+            thinkingMessage.remove();
+            appendMessage(`请求失败，请检查网络或服务器状态。`, 'bot-message', containerId);
+        }
+    }
+
+    // 创作页的“生成”按钮事件
+    document.getElementById('send-btn').addEventListener('click', () => {
+        const userInput = document.getElementById('user-input');
+        const userText = userInput.value.trim();
+        if (!userText) return;
+        appendMessage(userText, 'user-message', 'chat-history');
+        userInput.value = '';
+        const state = packageCurrentState();
+        const worldBookText = state.worldBook.filter(i => i.isActive !== false).map(item => `${item.title}: ${item.content}`).join('\n');
+        const fullPrompt = `${state.prePrompt}\n\n[世界书设定]:\n${worldBookText}\n\n[用户输入]:\n${userText}\n\n${state.postPrompt}`;
+        callGeminiAPI(fullPrompt, 'chat-history');
+    });
+
+    // 游玩页的“发送”按钮事件
+    playSendBtn.addEventListener('click', () => {
+        const userText = playUserInput.value.trim();
+        if (!userText) return;
+        appendMessage(userText, 'user-message', 'play-chat-history');
+        playUserInput.value = '';
+        
+        // ==========================================================
+        // --- 关键改动 ---
+        // ==========================================================
+        if (currentPlayStory && currentPlayStory.chatHistory) {
+            currentPlayStory.chatHistory.push({ role: 'user', content: userText });
+        }
+        // ==========================================================
+
+        if (!currentPlayStory) {
+            appendMessage('错误：没有加载任何故事。', 'bot-message', 'play-chat-history');
             return;
         }
-        appendMessage(data.reply, 'bot-message', containerId);
-    } catch (error) {
-        thinkingMessage.remove();
-        appendMessage(`请求失败，请检查网络或服务器状态。`, 'bot-message', containerId);
-    }
-}
+        const worldBookText = currentPlayStory.worldBook.filter(i => i.isActive !== false).map(item => `${item.title}: ${item.content}`).join('\n');
+        
+        // 升级：将过去的对话历史也加入到上下文中，让AI拥有记忆
+        const historyText = currentPlayStory.chatHistory
+            .map(msg => `${msg.role === 'bot' ? 'AI' : 'User'}: ${msg.content}`)
+            .join('\n');
 
-// 创作页的“生成”按钮事件
-document.getElementById('send-btn').addEventListener('click', () => {
-    const userInput = document.getElementById('user-input');
-    const userText = userInput.value.trim();
-    if (!userText) return;
-    appendMessage(userText, 'user-message', 'chat-history');
-    userInput.value = '';
-    const state = packageCurrentState();
-    // 过滤出启用的世界书条目
-    const worldBookText = state.worldBook.filter(i => i.isActive !== false).map(item => `${item.title}: ${item.content}`).join('\n');
-    const fullPrompt = `${state.prePrompt}\n\n[世界书设定]:\n${worldBookText}\n\n[用户输入]:\n${userText}\n\n${state.postPrompt}`;
-    callGeminiAPI(fullPrompt, 'chat-history');
-});
-
-// 游玩页的“发送”按钮事件
-playSendBtn.addEventListener('click', () => {
-    const userText = playUserInput.value.trim();
-    if (!userText) return;
-    appendMessage(userText, 'user-message', 'play-chat-history');
-    playUserInput.value = '';
-    if (!currentPlayStory) {
-        appendMessage('错误：没有加载任何故事。', 'bot-message', 'play-chat-history');
-        return;
-    }
-    const worldBookText = currentPlayStory.worldBook.filter(i => i.isActive !== false).map(item => `${item.title}: ${item.content}`).join('\n');
-    const fullPrompt = `${currentPlayStory.prePrompt}\n\n[世界书设定]:\n${worldBookText}\n\n[用户输入]:\n${userText}\n\n${currentPlayStory.postPrompt}`;
-    callGeminiAPI(fullPrompt, 'play-chat-history');
-});
+        const fullPrompt = `${currentPlayStory.prePrompt}\n\n[世界书设定]:\n${worldBookText}\n\n[过去的对话历史]:\n${historyText}\n\n[用户最新输入]:\n(此句不需要了，因为已经包含在historyText中)\n\n${currentPlayStory.postPrompt}`;
+        
+        callGeminiAPI(fullPrompt, 'play-chat-history');
+    });
     
     // --- 6. 事件监听 ---
     document.getElementById('save-story-btn').addEventListener('click', saveStoryCard);
